@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WBC 2026 晉級念力板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-gray-900">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    function WBCManifestationBoard() {
+      const [korScore, setKorScore] = useState(0);
+      const [ausScore, setAusScore] = useState(0);
+
+      const calculateAdvancement = (kor, aus) => {
+        if (kor === aus) return { text: '🤔 戰局膠著 (연장전 / Tie)', color: 'bg-gray-500' };
+        if (aus > kor) return { text: '🇦🇺 澳洲晉級 (호주 진출 / AUS)', color: 'bg-blue-600' };
+        if (kor > aus) {
+          if (aus <= 4 || (kor - aus >= 6)) return { text: '🇰🇷 韓國晉級 (한국 진출 / KOR)', color: 'bg-red-600' };
+          else return { text: '🇹🇼 台灣晉級 (대만 진출 / TWN)', color: 'bg-green-600' };
+        }
+      };
+
+      const result = calculateAdvancement(korScore, ausScore);
+
+      const handleShare = () => {
+        const text = `WBC 2026 念力發動！\n目前我發功的劇本是：韓國 ${korScore} : ${ausScore} 澳洲\n結果：${result.text}\n你也來發動念力吧！👇\n`;
+        const url = window.location.href; 
+        window.open(`https://www.threads.net/intent/post?text=${encodeURIComponent(text + url)}`, '_blank');
+      };
+
+      return (
+        <div className="min-h-screen flex items-center justify-center p-4 font-sans">
+          <div className="bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-10 w-full max-w-md border border-gray-700">
+            <h1 className="text-2xl font-bold text-white text-center mb-2">WBC 2026 晉級念力板 ⚾</h1>
+            <p className="text-gray-400 text-center text-sm mb-8">點擊分數發動念力，決定台韓澳誰能前進邁阿密！</p>
+            
+            <div className="flex justify-between items-center mb-8">
+              <div className="flex flex-col items-center">
+                <span className="text-4xl mb-2">🇰🇷</span>
+                <span className="text-lg text-gray-300 font-bold mb-4">韓國 (先攻)</span>
+                <button onClick={() => setKorScore(p => p + 1)} className="w-16 h-16 bg-red-600 rounded-full text-white text-3xl font-bold active:scale-95">+</button>
+                <span className="text-5xl text-white font-black mt-4">{korScore}</span>
+                <button onClick={() => setKorScore(p => Math.max(0, p - 1))} className="mt-4 text-gray-500 active:text-white">-1</button>
+              </div>
+
+              <div className="text-3xl text-gray-600 font-black">VS</div>
+
+              <div className="flex flex-col items-center">
+                <span className="text-4xl mb-2">🇦🇺</span>
+                <span className="text-lg text-gray-300 font-bold mb-4">澳洲 (後攻)</span>
+                <button onClick={() => setAusScore(p => p + 1)} className="w-16 h-16 bg-blue-600 rounded-full text-white text-3xl font-bold active:scale-95">+</button>
+                <span className="text-5xl text-white font-black mt-4">{ausScore}</span>
+                <button onClick={() => setAusScore(p => Math.max(0, p - 1))} className="mt-4 text-gray-500 active:text-white">-1</button>
+              </div>
+            </div>
+
+            <div className={`mt-8 p-4 rounded-xl text-center text-white ${result.color}`}>
+              <h2 className="text-sm font-bold opacity-80 mb-1">當前劇本結算</h2>
+              <p className="text-2xl font-black">{result.text}</p>
+            </div>
+
+            <button onClick={handleShare} className="w-full mt-6 bg-white text-black font-bold py-3 px-4 rounded-xl flex justify-center items-center gap-2 active:bg-gray-200">
+              分享我的劇本到 Threads
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<WBCManifestationBoard />);
+  </script>
+</body>
+</html>
